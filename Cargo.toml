@@ -1,0 +1,89 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    "crates/doubao",
+    "crates/qwen",
+    "crates/audio",
+    "crates/macos-shm",
+    "crates/privacy",
+    "crates/protogen",
+    "crates/windows-native",
+    "src-tauri",
+]
+
+[workspace.package]
+version = "1.1.2"
+edition = "2021"
+rust-version = "1.82"
+license = "Proprietary"
+publish = false
+
+[workspace.dependencies]
+# async + plumbing
+tokio = { version = "1.41", features = ["macros", "rt-multi-thread", "sync", "time", "io-util", "net"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+futures = "0.3"
+async-trait = "0.1"
+anyhow = "1"
+thiserror = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+once_cell = "1.20"
+parking_lot = "0.12"
+
+# protocol
+tokio-tungstenite = { version = "0.24", features = ["rustls-tls-native-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.13", features = ["json"] }
+base64 = "0.22"
+url = "2"
+prost = "0.13"
+prost-build = "0.13"
+protoc-bin-vendored = "3"
+regex = "1"
+sha2 = "0.10"
+uuid = { version = "1.11", features = ["v4"] }
+zeroize = { version = "1.8", features = ["derive"] }
+
+# audio
+coreaudio = { package = "coreaudio-rs", version = "0.11", default-features = false, features = ["audio_unit", "core_audio"] }
+cpal = "0.15"
+rubato = "0.16"
+
+# privacy regex hot path
+sha1 = "0.10"
+
+# macOS shm
+libc = "0.2"
+windows-sys = { version = "0.59", features = [
+    "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_Devices_Properties",
+    "Win32_Foundation",
+    "Win32_Media_Audio",
+    "Win32_System_Com",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+# workspace-internal
+xingyi-core = { path = "crates/core" }
+xingyi-doubao = { path = "crates/doubao" }
+xingyi-qwen = { path = "crates/qwen" }
+xingyi-audio = { path = "crates/audio" }
+xingyi-macos-shm = { path = "crates/macos-shm" }
+xingyi-privacy = { path = "crates/privacy" }
+xingyi-protogen = { path = "crates/protogen" }
+xingyi-windows-native = { path = "crates/windows-native" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+
+[profile.dev]
+opt-level = 0
+debug = true

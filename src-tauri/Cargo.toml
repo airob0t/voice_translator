@@ -1,0 +1,44 @@
+[package]
+name = "xingyi-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "星译 — realtime voice translator (Tauri 2 + Svelte)"
+
+[lib]
+name = "xingyi_app_lib"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+xingyi-core = { workspace = true }
+xingyi-doubao = { workspace = true }
+xingyi-qwen = { workspace = true }
+xingyi-audio = { workspace = true }
+xingyi-privacy = { workspace = true }
+xingyi-macos-shm = { workspace = true }
+xingyi-windows-native = { workspace = true }
+
+tauri = { version = "2", features = [] }
+tauri-plugin-store = "2"
+
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+parking_lot = { workspace = true }
+once_cell = { workspace = true }
+
+[dev-dependencies]
+async-trait = { workspace = true }
+tokio = { workspace = true, features = ["test-util"] }
+
+[features]
+default = []

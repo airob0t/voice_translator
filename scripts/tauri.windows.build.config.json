@@ -1,0 +1,19 @@
+{
+  "build": {
+    "beforeBuildCommand": null
+  },
+  "bundle": {
+    "windows": {
+      "nsis": {
+        "installMode": "perMachine",
+        "installerHooks": "../scripts/vb-cable-driver-install.nsh",
+        "languages": [
+          "SimpChinese"
+        ],
+        "customLanguageFiles": {
+          "SimpChinese": "../scripts/nsis-languages/SimpChinese.nsh"
+        }
+      }
+    }
+  }
+}

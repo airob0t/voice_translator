@@ -1,138 +1,106 @@
-# 🌐 星译语音实时语音翻译系统 - 功能介绍
+# 星译 xingyi_client
 
-## 💡 简介
+Tauri 2 + Svelte 桌面端实时语音翻译客户端。采集麦克风 / 系统音频，通过 WebSocket 直连 Qwen / 豆包官方实时翻译服务，实时返回源文、译文与合成音频，无需星译账号或业务后端。
 
-这是一款**实时语音翻译系统**，专为视频会议、在线教育、直播等场景设计。通过虚拟音频设备技术，实现**几秒级**的双向实时翻译，让你在任何应用中都能流畅地进行跨语言交流。
+> 这是一个 Rust workspace（`crates/*` + `src-tauri`）加 Svelte 前端（`ui/`）的项目。早期版本是 Go 实现，现已全部迁移到 Rust/Tauri —— 历史 Go 命令（`go run . --target=...`）已不再适用。
 
-**核心特点：**
-- ⚡ **实时**：几秒级翻译
-- 🎯 **即插即用**：无需修改任何应用，通过虚拟音频设备自动工作
-- 🔄 **双向翻译**：同时支持说和听的实时翻译
-- 🎨 **图形界面**：简洁易用的 GUI，一键启动
-- 📱 **跨平台**：支持 macOS 和 Windows
-
----
-
-## 🚀 核心功能
-
-### 1️⃣ 智能双向翻译模式
-
-在**一个进程**中同时运行两个翻译流：
+## 架构
 
 ```
-你说中文 ──→ 虚拟麦克风 ──→ 对方听到英文
-             ↑
-             │ 实时翻译引擎
-             ↓
-你听中文 ←── 物理扬声器 ←── 对方说英文
+麦克风/系统音频 ──采集/重采样──▶ src-tauri (会话编排)
+                                     │   TranslatorClient (crates/core)
+                                     ├── crates/qwen    (JSON 事件)
+                                     │      │  WebSocket + Bearer API Key
+                                     │      ▼
+                                     │      Qwen 官方实时翻译服务
+                                     │
+                                     └── crates/doubao  (Protobuf 帧)
+                                            │  WebSocket + App ID / App Key
+                                            ▼
+                                            豆包官方实时语音翻译服务
 ```
 
-**适用场景：**
-- 🎥 **国际会议**：Zoom、Teams、腾讯会议等
-- 🎮 **游戏语音**：Discord、Steam 语音
-- 📚 **在线教育**：跨国远程授课
-- 💼 **商务谈判**：实时商务沟通
+主要 crate：
 
-### 2️⃣ 灵活的四种工作模式
+| crate | 职责 |
+|---|---|
+| `crates/core` | `TranslatorClient` trait、配置与事件类型 |
+| `crates/doubao` / `crates/qwen` | 两个官方翻译服务的 WebSocket 客户端 |
+| `crates/audio` | 音频采集、重采样、PCM 处理（cpal / CoreAudio）|
+| `crates/macos-shm` | macOS 共享内存虚拟音频设备 |
+| `crates/windows-native` | Windows 原生音频端点枚举 / 默认设备切换（COM）|
+| `crates/privacy` | 日志脱敏（会话 ID / 连接 ID / 模型名）|
+| `crates/protogen` | Protobuf 代码生成 |
+| `src-tauri` | Tauri 应用：IPC、本地服务配置、会话生命周期 |
+
+## 译音播放约定
+
+现行约定（2026-09-11，用户确认）：译音按原始时长和顺序排队播放，1.2 秒的译音应播放 1.2 秒。允许正常排队及相应等待延迟，不因积压自动加速、压缩或丢弃译音。完整要求见 [译音排队播放约定](docs/audio-playback-policy.md)；平台实现与验证状态另见音频修复记录。
+
+## 环境要求
+
+- Rust stable（仓库 `rust-toolchain.toml` 已固定 channel + clippy/rustfmt）
+- Node 20+ 与 pnpm 10+
+- Tauri CLI：`cargo install tauri-cli --version "^2"`（提供 `cargo tauri` 命令；Windows 打包脚本则使用 `ui/node_modules` 中的 `@tauri-apps/cli`）
+
+Protobuf 代码已随仓库生成好；如需重新生成参考 [`protos/HOWTO.md`](protos/HOWTO.md)（`crates/protogen` 通过 `protoc-bin-vendored` 自带 protoc，通常无需系统安装）。
+
+## 开发运行
+
+```bash
+# 安装前端依赖（首次）
+pnpm --dir ui install
+
+# 启动开发模式（自动拉起 Vite dev server + Tauri 窗口）
+cargo tauri dev
+```
+
+## 构建打包
+
+现行 macOS 打包约定（2026-09-17 核对）：驱动独立构建后，将完整的新版驱动包拷贝到 `driver/translatorAudio.driver`。`build_macos_pkg.sh` 使用该预编译包，不负责构建驱动；安装时检查并更新已有驱动，直接替换、不备份旧驱动。新版客户端须搭配 v5 驱动（1.0.3 / 构建号 3），详见 [虚拟麦克风重接修复](docs/2026-09-17-macos-receiver-reconnect.md)。Windows 继续使用原有 VB-CABLE 路径。
 
 
-| 模式 | 输入 | 输出 | 翻译方向 | 适用场景 |
-|------|------|------|---------|---------|
-| 🎤 **麦克风模式** | 物理麦克风 | 虚拟麦克风 | 中文→英文 | 你说话对方听翻译 |
-| 🔊 **扬声器模式** | 虚拟扬声器 | 物理扬声器 | 英文→中文 | 对方说话你听翻译 |
-| 🔄 **双向模式** | 物理麦+虚拟扬声器 | 虚拟麦+物理扬声器 | 双向 | 完整双向对话 |
-| 🧪 **回测模式** | 物理麦克风 | 物理扬声器 | 中文→英文 | 测试翻译效果 |
+```bash
+# macOS：构建 .app 并打成 .pkg（自动构建前端、读取 workspace 版本号）
+bash scripts/build_macos_pkg.sh
 
-### 3️⃣ 界面
+# Windows（PowerShell）：构建并生成 NSIS 安装包
+pwsh scripts/build_windows.ps1
+```
 
-<img width="1072" height="532" alt="桌面端" src="https://github.com/user-attachments/assets/301c9b57-c309-4259-ab6f-7aa6c029beb5" />
+## 测试
 
-<img width="640" height="400" alt="浏览器插件" src="https://github.com/user-attachments/assets/0da3c3bc-224e-41aa-90c9-f4f049f0589a" />
+```bash
+# 全量单元 / 契约测试
+cargo test --workspace
 
+# 单个 crate
+cargo test -p xingyi-app
+cargo test -p xingyi-qwen
 
-**特点：**
-- 🎯 **一键启动**：选择设备，点击启动即可
-- 📊 **实时状态**：显示翻译状态和日志信息
-- 🎛️ **独立控制**：双向模式下可单独控制麦克风和扬声器
-- 📱 **跨平台**：支持 macOS 和 Windows
+# 静态检查
+cargo clippy --workspace --all-targets
+cargo fmt --all --check
+```
 
-**操作步骤：**
-1. 从下拉列表选择麦克风和扬声器设备
-2. 选择翻译模式（单向/双向/回测）
-3. 点击"启动"按钮
-4. 开始使用！
+CI 见 [`.github/workflows/automated-tests.yml`](.github/workflows/automated-tests.yml)：当前纳入提交范围的配置使用 `macos-14`，在 push / PR 时构建前端，运行工作区测试、版本同步检查、Clippy 和格式检查。Windows 矩阵与驱动升级检查尚未纳入本次改动，不计入已有 CI 覆盖。
 
-## 🎯 实际应用场景
+## 官方服务配置
 
+客户端无需星译账号或自建后端。在应用界面的“官方服务配置”中填写并保存以下信息，配置保存在本机 `settings.json`：
 
-### 场景一：跨国视频会议 🌍
+- **模型一 Qwen（默认）**：填写阿里云百炼 API Key；模型名默认为 `qwen3.8-livetranslate-flash-realtime`，可按实际开通情况修改。客户端直连 `wss://dashscope.aliyuncs.com/api-ws/v1/realtime`。
+- **模型二 豆包**：填写火山引擎 App ID（共用配置项 `app_id`）和豆包 App Key。Resource ID 固定为 `volc.service_type.10053`，无需填写。客户端直连 `wss://openspeech.bytedance.com/api/v4/ast/v2/translate`。
 
-**问题：** 参加国际会议，语言不通影响沟通效率
+启动翻译前需先保存当前所选模型的必填配置。密钥仅用于对应官方服务的连接鉴权，不要提交到代码仓库或写入日志。
 
-**解决方案：**
-1. 在 Zoom 中选择"Translator Audio Device"作为麦克风和扬声器
-2. 启动双向翻译模式
-3. 你说中文，对方听到流畅的英文
-4. 对方说英文，你听到实时的中文翻译
+“本地客户端”指不经过星译业务后端；音频翻译仍依赖所选官方云端服务，需要保持网络连接并确保账号已开通相应服务。
 
-**效果：** 沟通无障碍，就像说同一种语言
+## 系统音频翻译（可选）
 
-### 场景二：在线教育授课 📚
+“翻译系统声音”模式需要一个虚拟音频设备把系统输出回采为输入：
 
-**问题：** 跨国学生需要实时翻译课程内容
+- macOS：安装并选择 **星译** 虚拟音频设备（共享内存驱动）。新驱动随软件配套分发；固定共享内存路径为 `/translatoraudio_input_shm` 和 `/translatoraudio_output_shm`，不得修改或添加版本前缀（2026-09-11，用户确认）。
+- Windows：安装 VB-CABLE（见 `scripts/install-vb-cable-drivers.ps1`），应用会在开关该模式时自动切换默认输入/输出端点，并在退出时恢复。
 
-**解决方案：**
-- 教师使用麦克风模式（中文→英文）
-- 学生端使用扬声器模式（英文→中文）
-
-**效果：** 师生实时互动，语言不再是学习障碍
-
-**效果：** 跨国组队无压力，游戏体验更佳
-
-### 场景三：商务洽谈 💼
-
-**问题：** 与海外客户沟通需要翻译，影响效率
-
-**解决方案：**
-- 使用双向翻译模式进行视频通话
-- 实时翻译确保信息准确传达
-- 无需第三方翻译人员
-
-**效果：** 沟通更高效，节省时间和成本
-
----
-
-## 📦 系统说明
-
-### macOS
-
-安装包内含有虚拟音频驱动，但是驱动没有提交苹果签名认证，所以无法直接使用（可以关闭SIP后使用）。
-
-安装驱动后，系统音频设备就会多出translator audio音频设备，在需要翻译的软件或者系统中选择此音频设备即可接入翻译系统。
-
-### windows
-
-1. 先解压VB-CABLE.zip,安装VBCABLE_A_Driver_Pack43中的VBCABLE_Setup_x64.exe和VBCABLE_B_Driver_Pack43中的VBCABLE_Setup_x64.exe
-2. 安装完两个驱动后重启电脑
-3. 打开软件,选择使用的物理设备
-4. 在需要翻译的软件中麦克风选择CABLE-A Output, 扬声器选择CABLE-B Input.
-  如果软件不支持选择音频设备,可以在系统设置中将默认输入设备修改为CABLE-A Output,默认输出设备修改为CABLE-B Input. 此时其他软件及系统声音都会经过翻译
-5. 配置好后,点击启动
----
-
-### 定制/商用
-
-*qairobot@gmail.com*
-
----
-
-## 已编译版本
-
-- 赠送30分钟试用
-- 按量付费: 0.7-1元/分钟
-
-**下载和使用文档：**
-https://fcnxyalxhimh.feishu.cn/wiki/MOxTwUN3BiYG7DkmMruchpmxnue
-
----
-
+首次使用需在系统设置中授予麦克风权限。

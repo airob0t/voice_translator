@@ -19,6 +19,10 @@
 </p>
 
 <p align="center">
+  <a href="#-交流反馈"><img src="https://img.shields.io/badge/QQ群-1097993584-12B7F5?logo=tencentqq" alt="QQ 群 1097993584" /></a>
+</p>
+
+<p align="center">
   <b>无需自建后端</b> —— 配置仅保存在本机，密钥只用于官方服务连接鉴权。
 </p>
 
@@ -64,6 +68,24 @@
 
 - **模型一 Qwen（默认）**：阿里云百炼 API Key；模型名默认 `qwen3.8-livetranslate-flash-realtime`。直连 `wss://dashscope.aliyuncs.com/api-ws/v1/realtime`
 - **模型二 豆包**：火山引擎 App ID（共用配置项 `app_id`）+ 豆包 App Key；Resource ID 固定为 `volc.service_type.10053`，无需填写。直连 `wss://openspeech.bytedance.com/api/v4/ast/v2/translate`
+
+#### 🔑 密钥获取
+
+**模型一 Qwen（阿里云百炼）**
+
+1. 注册并登录[阿里云](https://www.aliyun.com/)，完成实名认证
+2. 进入[百炼控制台](https://bailian.console.aliyun.com/)，按提示开通百炼服务（新用户有免费额度，可覆盖体验）
+3. 在控制台右上角头像 → **API-KEY**（或「密钥管理」页）**创建新的 API-KEY**，复制 `sk-` 开头的密钥填入客户端
+4. 如遇权限问题，参考官方文档：[获取 API Key](https://help.aliyun.com/zh/model-studio/get-api-key)
+
+**模型二 豆包（火山引擎·同声传译）**
+
+1. 注册并登录[火山引擎控制台](https://console.volcengine.com/)，完成实名认证
+2. 搜索并开通 **「语音技术大模型」→ 同声传译** 服务（即客户端固定调用的 `volc.service_type.10053`）
+3. 在豆包语音控制台查看 **APP ID** 与 **Access Token**（旧版控制台路径，参考[控制台使用 FAQ](https://www.volcengine.com/docs/6561/2534847)）
+4. 将 APP ID 填入客户端「App ID」，Access Token 填入「豆包 App Key」
+
+> 💡 客户端走的是豆包旧版控制台鉴权头（`X-Api-App-Id` + `X-Api-Access-Key`）。若你的控制台已切换为新版（仅提供 App Key），请在控制台切回旧版获取上述两项，或联系确认新版密钥的兼容方式。
 
 > ⚠️ 密钥仅用于对应官方服务的连接鉴权，不要提交到代码仓库或写入日志。音频翻译依赖所选官方云端服务，需保持网络连接并确保账号已开通相应服务。
 
@@ -146,9 +168,27 @@ pwsh scripts/build_windows.ps1
 
 macOS 打包约定：驱动独立构建后，将完整的新版驱动包拷贝到 `driver/translatorAudio.driver`；`build_macos_pkg.sh` 只使用该预编译包，不负责构建驱动。安装时检查并更新已有驱动（直接替换、不备份旧驱动）。**新版客户端须搭配 v5 驱动（1.0.3 / 构建号 3）**；Windows 继续使用原有 VB-CABLE 路径。
 
+### ⚠️ 驱动与安装包签名
+
+当前发布的 macOS 产物**未使用 Apple Developer ID 签名 / 未公证**：
+
+- 虚拟音频驱动（`translatorAudio.driver`，universal x86_64 + arm64）为 **ad-hoc 签名**
+- `.pkg` 安装包由 `pkgbuild` 直接生成，**未签名**
+
+因此首次安装时可能被 macOS Gatekeeper 拦截，可这样放行：
+
+1. 双击 `.pkg` 提示「无法验证开发者」后，**右键（或 Control 点按）安装包 → 打开**，或在 系统设置 → 隐私与安全性 中点「仍要打开」
+2. 安装过程中驱动由 postinstall 脚本以 root 权限安装到 `/Library/Audio/Plug-Ins/HAL/translatorAudio.driver`，安装前后都会执行 `codesign --verify --deep --strict` 校验，校验失败会中止安装
+
+> 若后续申请 Apple Developer ID 并对 pkg 签名 + 公证，即可免除上述手动放行步骤。
+
 ## 📖 译音播放约定
 
 译音按原始时长和顺序排队播放——1.2 秒的译音就播放 1.2 秒。允许正常排队及相应等待延迟，不因积压自动加速、压缩或丢弃译音。
+
+## 💬 交流反馈
+
+- QQ 群：**1097993584**（使用问题、反馈交流）
 
 ## 📄 许可
 

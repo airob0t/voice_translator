@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="星译 Xingyi 是一款开源桌面端实时语音翻译工具，支持麦克风与系统音频、流式双语字幕、合成译音和固定译名，适用于 macOS 与 Windows。" />
+    <meta name="theme-color" content="#f6f8f4" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="星译 Xingyi — 让声音，越过语言的边界" />
+    <meta property="og:description" content="开源、隐私优先的桌面端实时语音翻译工具。采集麦克风与系统音频，秒级返回源文、译文与合成语音。" />
+    <meta property="og:image" content="https://airob0t.github.io/voice_translator/assets/screenshot-main.png" />
+    <meta property="og:url" content="https://airob0t.github.io/voice_translator/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://airob0t.github.io/voice_translator/" />
+    <link rel="icon" type="image/png" href="./assets/logo.png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <title>星译 Xingyi — 实时语音翻译，让沟通自然发生</title>
+    <script>
+      document.documentElement.classList.add('js');
+      try {
+        const savedTheme = localStorage.getItem('xingyi-theme');
+        const theme = savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      } catch (_) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+    <div class="page-noise" aria-hidden="true"></div>
+
+    <header class="site-header" data-header>
+      <div class="container nav-wrap">
+        <a class="brand" href="#top" aria-label="星译首页">
+          <img src="./assets/logo.png" alt="" width="42" height="42" />
+          <span class="brand-name">星译</span>
+          <span class="brand-en">XINGYI</span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="主导航">
+          <a href="#features">功能</a>
+          <a href="#modes">翻译模式</a>
+          <a href="#preview">界面预览</a>
+          <a href="#quick-start">快速开始</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button class="icon-button theme-toggle" type="button" aria-label="切换深浅色主题" title="切换深浅色主题" data-theme-toggle>
+            <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>
+            <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.6 14.1A8.5 8.5 0 0 1 9.9 3.4 8.5 8.5 0 1 0 20.6 14.1Z"/></svg>
+          </button>
+          <a class="github-link" href="https://github.com/airob0t/voice_translator" target="_blank" rel="noreferrer" aria-label="在 GitHub 查看星译源码">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.23c-3.22.7-3.9-1.37-3.9-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.74-1.55-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.19-3.11-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.19a10.9 10.9 0 0 1 5.78 0c2.2-1.5 3.17-1.19 3.17-1.19.63 1.59.23 2.77.11 3.06.74.81 1.19 1.85 1.19 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+            <span>GitHub</span>
+            <svg class="arrow-up" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg>
+          </a>
+          <button class="icon-button menu-toggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="mobile-nav" data-menu-toggle>
+            <span></span><span></span>
+          </button>
+        </div>
+      </div>
+      <nav class="mobile-nav" id="mobile-nav" aria-label="移动端导航" data-mobile-nav>
+        <a href="#features">功能</a>
+        <a href="#modes">翻译模式</a>
+        <a href="#preview">界面预览</a>
+        <a href="#quick-start">快速开始</a>
+        <a href="https://github.com/airob0t/voice_translator" target="_blank" rel="noreferrer">GitHub 源码 ↗</a>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <section class="hero" id="top">
+        <div class="hero-orb hero-orb-one" aria-hidden="true"></div>
+        <div class="hero-orb hero-orb-two" aria-hidden="true"></div>
+        <div class="container hero-grid">
+          <div class="hero-copy reveal">
+            <h1>让声音，<br /><span>越过语言的边界。</span></h1>
+            <p class="hero-description">星译是一款开源桌面端实时语音翻译工具。无论是对话、会议还是视频，都能即刻呈现双语字幕与自然译音。</p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="https://github.com/airob0t/voice_translator/releases/latest" target="_blank" rel="noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg>
+                下载星译
+              </a>
+              <a class="button button-secondary" href="https://github.com/airob0t/voice_translator" target="_blank" rel="noreferrer">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.23c-3.22.7-3.9-1.37-3.9-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.74-1.55-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.19-3.11-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.19a10.9 10.9 0 0 1 5.78 0c2.2-1.5 3.17-1.19 3.17-1.19.63 1.59.23 2.77.11 3.06.74.81 1.19 1.85 1.19 3.11 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+                查看源码
+              </a>
+            </div>
+            <div class="hero-meta" aria-label="项目特点">
+              <span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>Apache-2.0</span>
+              <span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg>macOS · Windows</span>
+              <span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V6a3 3 0 0 1 6 0v2"/></svg>配置仅存本机</span>
+            </div>
+          </div>
+
+          <div class="hero-visual reveal reveal-delay" aria-label="星译应用主界面预览">
+            <div class="visual-glow" aria-hidden="true"></div>
+            <div class="app-window">
+              <div class="window-bar">
+                <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="window-title">星译 · 实时语音翻译</span>
+                <span class="window-live"><i></i> LIVE</span>
+              </div>
+              <img src="./assets/screenshot-main.png" alt="星译主界面，包含翻译设置、源文字幕与译文字幕" width="2048" height="1241" fetchpriority="high" />
+            </div>
+            <div class="floating-card floating-translate" aria-hidden="true">
+              <span class="floating-label">实时翻译</span>
+              <div class="language-row"><strong>你好，很高兴见到你</strong><span>中文</span></div>
+              <div class="translation-divider"><span></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5h10m0 0-3-3m3 3-3 3M13 11H3m0 0 3 3m-3-3 3-3"/></svg><span></span></div>
+              <div class="language-row translated"><strong>Hello, nice to meet you</strong><span>EN</span></div>
+            </div>
+            <div class="floating-card floating-audio" aria-hidden="true">
+              <div class="audio-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></div>
+              <div class="waveform"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <span>Listening</span>
+            </div>
+          </div>
+        </div>
+        <div class="container tech-strip reveal" aria-label="技术栈">
+          <span class="tech-intro">以现代技术构建</span>
+          <div class="tech-list">
+            <span><i class="tech-dot rust"></i>Rust</span>
+            <span><i class="tech-dot tauri"></i>Tauri 2</span>
+            <span><i class="tech-dot svelte"></i>Svelte 5</span>
+            <span><i class="tech-dot websocket"></i>WebSocket</span>
+          </div>
+          <span class="tech-note">轻量 · 原生 · 高效</span>
+        </div>
+      </section>
+
+      <section class="section features-section" id="features">
+        <div class="container">
+          <div class="section-heading reveal">
+            <div>
+              <span class="eyebrow">为真实沟通而生</span>
+              <h2>不止翻译文字，<br />更理解你的交流方式。</h2>
+            </div>
+            <p>从跨国会议到日常对话，从实时字幕到译音播放，星译把复杂的语音技术收进一个简单、专注的桌面应用。</p>
+          </div>
+
+          <div class="bento-grid">
+            <article class="feature-card feature-large feature-subtitles reveal">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 9h8M8 13h5"/></svg></div>
+              <div class="feature-copy">
+                <span class="feature-kicker">REAL-TIME SUBTITLES</span>
+                <h3>话音未落，译文已现</h3>
+                <p>源文与译文双栏流式输出，重要信息不再错过。自动识别源语言，让每一次表达自然衔接。</p>
+              </div>
+              <div class="subtitle-demo" aria-hidden="true">
+                <div class="caption-source"><span>源文 · 自动识别</span><p>我们今天讨论一下产品的下一步计划。</p></div>
+                <div class="caption-flow"><i></i><i></i><i></i></div>
+                <div class="caption-target"><span>译文 · English</span><p>Let's discuss the next steps for our product today.</p></div>
+              </div>
+            </article>
+
+            <article class="feature-card feature-models reveal">
+              <div class="feature-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="4"/></svg></div>
+              <span class="feature-kicker">DUAL MODELS</span>
+              <h3>双模型，自由选择</h3>
+              <p>直连 Qwen 与豆包官方实时翻译服务，无需星译账号，也无需自建后端。</p>
+              <div class="model-badges"><span>Qwen <small>默认推荐</small></span><span>豆包</span></div>
+            </article>
+
+            <article class="feature-card reveal">
+              <div class="feature-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v6H5a1 1 0 0 1-1-1v-5ZM20 14h-3v6h2a1 1 0 0 0 1-1v-5Z"/></svg></div>
+              <span class="feature-kicker">SYSTEM AUDIO</span>
+              <h3>翻译你听到的一切</h3>
+              <p>采集麦克风或系统音频，会议、课程与视频内容都能实时翻译。</p>
+            </article>
+
+            <article class="feature-card reveal">
+              <div class="feature-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M8 7h8M8 11h5M8 15h3"/></svg></div>
+              <span class="feature-kicker">GLOSSARY</span>
+              <h3>专业术语，始终如一</h3>
+              <p>固定品牌名与专业词汇译法，支持批量导入、搜索和逐条启停。</p>
+            </article>
+
+            <article class="feature-card feature-voice reveal">
+              <div class="feature-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg></div>
+              <span class="feature-kicker">NATURAL PLAYBACK</span>
+              <h3>听见翻译，而不只是看见</h3>
+              <p>合成译音按原始时长与顺序播放，不加速、不压缩、不丢弃，保留自然的表达节奏。</p>
+              <div class="voice-line" aria-hidden="true"><span></span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span></span></div>
+            </article>
+
+            <article class="feature-card feature-privacy reveal">
+              <div class="privacy-pattern" aria-hidden="true"></div>
+              <div class="feature-icon mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></div>
+              <span class="feature-kicker">PRIVACY FIRST</span>
+              <h3>你的配置，只属于你</h3>
+              <p>服务密钥仅保存在本机，用于官方服务鉴权。日志自动脱敏，减少不必要的信息暴露。</p>
+              <div class="local-badge"><span class="status-dot"></span>本地存储 · 官方直连</div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section modes-section" id="modes">
+        <div class="modes-grid-pattern" aria-hidden="true"></div>
+        <div class="container">
+          <div class="modes-heading reveal">
+            <span class="eyebrow eyebrow-dark">五种模式，一种流畅体验</span>
+            <h2>无论你说，还是你听。<br /><span>总有一种方式适合你。</span></h2>
+            <p>灵活组合麦克风与扬声器音频通路，覆盖单向表达、双向对话和本机听译。</p>
+          </div>
+          <div class="mode-list">
+            <article class="mode-item reveal">
+              <span class="mode-number">01</span>
+              <div class="mode-main"><h3>翻译说</h3><p>把你的话，实时译给对方听</p></div>
+              <div class="mode-route"><span>物理麦克风</span><svg viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 8h28m-5-5 5 5-5 5"/></svg><span>虚拟麦克风</span></div>
+              <span class="mode-tag">线上发言</span>
+            </article>
+            <article class="mode-item reveal">
+              <span class="mode-number">02</span>
+              <div class="mode-main"><h3>翻译听</h3><p>把对方的话，实时译给你听</p></div>
+              <div class="mode-route"><span>虚拟扬声器</span><svg viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 8h28m-5-5 5 5-5 5"/></svg><span>物理扬声器</span></div>
+              <span class="mode-tag">会议听译</span>
+            </article>
+            <article class="mode-item reveal">
+              <span class="mode-number">03</span>
+              <div class="mode-main"><h3>双向翻译</h3><p>双通道采集，让对话自然往返</p></div>
+              <div class="mode-route"><span>麦克风</span><b>+</b><span>扬声器</span><svg viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 8h28m-5-5 5 5-5 5"/></svg><span>双向输出</span></div>
+              <span class="mode-tag">实时对话</span>
+            </article>
+            <article class="mode-item reveal">
+              <span class="mode-number">04</span>
+              <div class="mode-main"><h3>本机母语译外语</h3><p>从母语到外语，练习与表达兼得</p></div>
+              <div class="mode-route"><span>物理麦克风</span><svg viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 8h28m-5-5 5 5-5 5"/></svg><span>物理扬声器</span></div>
+              <span class="mode-tag">语言练习</span>
+            </article>
+            <article class="mode-item reveal">
+              <span class="mode-number">05</span>
+              <div class="mode-main"><h3>本机外语译母语</h3><p>在本机听懂每一种外语声音</p></div>
+              <div class="mode-route"><span>物理麦克风</span><svg viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 8h28m-5-5 5 5-5 5"/></svg><span>物理扬声器</span></div>
+              <span class="mode-tag">本机听译</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section preview-section" id="preview">
+        <div class="container">
+          <div class="section-heading preview-heading reveal">
+            <div><span class="eyebrow">简洁，但不简单</span><h2>专注内容，而非操作。</h2></div>
+            <div class="preview-tabs" role="tablist" aria-label="界面截图">
+              <button type="button" role="tab" aria-selected="true" aria-controls="preview-panel" id="tab-main" data-preview-tab="main">实时翻译</button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="preview-panel" id="tab-glossary" data-preview-tab="glossary" tabindex="-1">固定译名</button>
+            </div>
+          </div>
+          <div class="preview-stage reveal" id="preview-panel" role="tabpanel" aria-labelledby="tab-main">
+            <div class="preview-toolbar">
+              <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span data-preview-title>星译 · 实时语音翻译</span>
+              <span class="preview-platform">macOS / Windows</span>
+            </div>
+            <img src="./assets/screenshot-main.png" alt="星译实时翻译主界面" width="2048" height="1241" loading="lazy" data-preview-image />
+          </div>
+          <p class="preview-caption reveal"><span data-preview-caption>清晰的双栏字幕，让源文与译文始终一目了然。</span><span>真实应用界面</span></p>
+        </div>
+      </section>
+
+      <section class="section architecture-section" aria-labelledby="architecture-title">
+        <div class="container architecture-grid">
+          <div class="architecture-copy reveal">
+            <span class="eyebrow">简单透明的连接方式</span>
+            <h2 id="architecture-title">从声音到理解，<br />路径清晰可见。</h2>
+            <p>星译负责音频采集、会话编排与双语呈现，翻译能力由你选择的官方云端模型提供。</p>
+            <a class="text-link" href="https://github.com/airob0t/voice_translator#-架构" target="_blank" rel="noreferrer">了解项目架构 <span>↗</span></a>
+          </div>
+          <div class="flow-card reveal">
+            <div class="flow-node"><span class="flow-node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></span><div><small>INPUT</small><strong>麦克风 / 系统音频</strong></div></div>
+            <div class="flow-connector"><span></span><small>采集 · 重采样</small></div>
+            <div class="flow-node flow-node-app"><span class="flow-node-icon"><img src="./assets/logo.png" alt="" width="28" height="28" /></span><div><small>DESKTOP CLIENT</small><strong>星译 · 会话编排</strong></div><span class="flow-local">本地</span></div>
+            <div class="flow-connector"><span></span><small>WebSocket · TLS</small></div>
+            <div class="flow-branches"><div class="flow-node"><span class="model-symbol">Q</span><div><small>MODEL 01</small><strong>Qwen</strong></div></div><div class="flow-node"><span class="model-symbol model-symbol-dark">豆</span><div><small>MODEL 02</small><strong>豆包</strong></div></div></div>
+            <div class="flow-output"><span>源文</span><i>+</i><span>译文</span><i>+</i><span>合成语音</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section quick-section" id="quick-start">
+        <div class="container">
+          <div class="section-heading reveal">
+            <div><span class="eyebrow">快速开始</span><h2>三步，开启第一次翻译。</h2></div>
+            <p>无需注册星译账号。准备好所选官方模型服务的密钥，即可开始使用。</p>
+          </div>
+          <div class="steps-grid">
+            <article class="step-card reveal"><span class="step-index">01</span><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg></div><h3>下载并安装</h3><p>macOS 安装 .pkg，Windows 使用 NSIS 安装包，并按需授予麦克风权限。</p><a href="https://github.com/airob0t/voice_translator/releases/latest" target="_blank" rel="noreferrer">前往 Releases <span>↗</span></a></article>
+            <article class="step-card reveal"><span class="step-index">02</span><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l2 2M14 9l2 2"/></svg></div><h3>填写服务密钥</h3><p>选择 Qwen 或豆包，在应用中填写对应官方服务配置，修改后自动保存在本机。</p><a href="https://github.com/airob0t/voice_translator#官方服务配置" target="_blank" rel="noreferrer">查看配置说明 <span>↗</span></a></article>
+            <article class="step-card reveal"><span class="step-index">03</span><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m9 6 9 6-9 6V6Z"/><circle cx="12" cy="12" r="10"/></svg></div><h3>选择设备，开始翻译</h3><p>按需选择翻译模式、麦克风与扬声器，点击「启动实时翻译」即可。</p><a href="https://github.com/airob0t/voice_translator#-快速开始" target="_blank" rel="noreferrer">阅读使用指南 <span>↗</span></a></article>
+          </div>
+          <div class="install-note reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg><p><strong>macOS 用户请注意：</strong>当前安装包尚未签名与公证，首次安装可能需要在 Finder 中右键安装包并选择「打开」。音频翻译依赖官方云端服务，请保持网络连接。</p></div>
+        </div>
+      </section>
+
+      <section class="section developer-section" id="developers">
+        <div class="container developer-card reveal">
+          <div class="developer-decoration" aria-hidden="true"><span>{</span><span>}</span></div>
+          <div class="developer-copy">
+            <span class="eyebrow eyebrow-dark">OPEN SOURCE · OPEN POSSIBILITIES</span>
+            <h2>一起，让沟通更自由。</h2>
+            <p>星译基于 Rust、Tauri 与 Svelte 构建。欢迎阅读代码、报告问题，或提交你的想法。</p>
+            <div class="developer-actions"><a class="button button-light" href="https://github.com/airob0t/voice_translator" target="_blank" rel="noreferrer">探索源代码 <span>↗</span></a><a class="button button-ghost" href="https://github.com/airob0t/voice_translator/issues" target="_blank" rel="noreferrer">提交 Issue</a></div>
+          </div>
+          <div class="clone-box">
+            <div class="clone-label"><span>开始构建</span><span>Rust + Tauri</span></div>
+            <div class="clone-command"><code><span>$</span> git clone https://github.com/airob0t/voice_translator.git</code><button type="button" aria-label="复制克隆命令" data-copy-command><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div>
+            <div class="clone-footer"><span><i></i>Apache-2.0 License</span><a href="https://github.com/airob0t/voice_translator#-开发" target="_blank" rel="noreferrer">开发文档 ↗</a></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-main">
+        <div class="footer-brand"><a class="brand" href="#top"><img src="./assets/logo.png" alt="" width="40" height="40" /><span class="brand-name">星译</span><span class="brand-en">XINGYI</span></a><p>让每一种声音，都被理解。</p></div>
+        <div class="footer-links"><div><strong>产品</strong><a href="#features">功能特性</a><a href="#preview">界面预览</a><a href="https://github.com/airob0t/voice_translator/releases/latest" target="_blank" rel="noreferrer">下载应用</a></div><div><strong>资源</strong><a href="https://github.com/airob0t/voice_translator#-快速开始" target="_blank" rel="noreferrer">使用指南</a><a href="https://github.com/airob0t/voice_translator#-开发" target="_blank" rel="noreferrer">开发文档</a><a href="https://github.com/airob0t/voice_translator/releases" target="_blank" rel="noreferrer">更新日志</a></div><div><strong>社区</strong><a href="https://github.com/airob0t/voice_translator" target="_blank" rel="noreferrer">GitHub</a><a href="https://github.com/airob0t/voice_translator/issues" target="_blank" rel="noreferrer">问题反馈</a><a href="https://github.com/airob0t/voice_translator/blob/main/LICENSE" target="_blank" rel="noreferrer">开源许可</a></div></div>
+      </div>
+      <div class="container footer-bottom"><span>© <span data-year>2026</span> 星译 Xingyi. 以 Apache-2.0 许可开源。</span><span>Made for conversations without borders.<i></i></span></div>
+    </footer>
+
+    <div class="toast" role="status" aria-live="polite" data-toast>已复制到剪贴板</div>
+    <script src="./script.js" type="module"></script>
+  </body>
+</html>

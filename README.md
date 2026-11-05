@@ -34,6 +34,10 @@
 | :---: | :---: |
 | ![主界面](docs/assets/screenshot-main.png) | ![术语库](docs/assets/screenshot-glossary.png) |
 
+## 仅翻译网页音频的Chrome插件
+
+[免安装客户端体验插件](https://chromewebstore.google.com/detail/%E6%98%9F%E8%AF%91%E8%AF%AD%E9%9F%B3%E7%BF%BB%E8%AF%91/iahcpfjmfaoabopipdmbljoakcllhklo)
+
 ## ✨ 特性
 
 - **🎙 五种翻译模式**：翻译说、翻译听、双向翻译、本机母语译外语、本机外语译母语
